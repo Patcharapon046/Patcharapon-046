@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคิดเลข</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .calculator h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .display {
+            width: 100%;
+            height: 80px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 28px;
+            text-align: right;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+            color: #333;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn {
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-number {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-number:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-operator:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-equals {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-equals:hover {
+            background: #45a049;
+        }
+
+        .btn-clear {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #da190b;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+            }
+            
+            .display {
+                height: 70px;
+                font-size: 24px;
+            }
+            
+            .btn {
+                height: 50px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>Calculator</h1>
+        <input type="text" class="display" id="display" readonly>
+        
+        <div class="buttons">
+            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn btn-clear" onclick="clearEntry()">CE</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('/')" title="หาร">÷</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('*')" title="คูณ">×</button>
+            
+            <button class="btn btn-number" onclick="appendToDisplay('7')">7</button>
+            <button class="btn btn-number" onclick="appendToDisplay('8')">8</button>
+            <button class="btn btn-number" onclick="appendToDisplay('9')">9</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('-')" title="ลบ">-</button>
+            
+            <button class="btn btn-number" onclick="appendToDisplay('4')">4</button>
+            <button class="btn btn-number" onclick="appendToDisplay('5')">5</button>
+            <button class="btn btn-number" onclick="appendToDisplay('6')">6</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('+')" title="บวก">+</button>
+            
+            <button class="btn btn-number" onclick="appendToDisplay('1')">1</button>
+            <button class="btn btn-number" onclick="appendToDisplay('2')">2</button>
+            <button class="btn btn-number" onclick="appendToDisplay('3')">3</button>
+            <button class="btn btn-equals" onclick="calculate()" rowspan="2" style="grid-row: span 2; height: 135px;" title="เท่ากับ">=</button>
+            
+            <button class="btn btn-number btn-zero" onclick="appendToDisplay('0')">0</button>
+            <button class="btn btn-number" onclick="appendToDisplay('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '';
+        let operator = '';
+        let previousInput = '';
+        let shouldResetDisplay = false;
+
+        function appendToDisplay(value) {
+            if (shouldResetDisplay) {
+                display.value = '';
+                shouldResetDisplay = false;
+            }
+
+            if (['+', '-', '*', '/'].includes(value)) {
+                if (currentInput !== '' && previousInput !== '' && operator !== '') {
+                    calculate();
+                }
+                previousInput = display.value;
+                operator = value;
+                shouldResetDisplay = true;
+            } else {
+                if (value === '.' && display.value.includes('.')) {
+                    return;
+                }
+                display.value += value;
+                currentInput = display.value;
+            }
+        }
+
+        function calculate() {
+            if (previousInput === '' || operator === '' || display.value === '') {
+                return;
+            }
+
+            let prev = parseFloat(previousInput);
+            let current = parseFloat(display.value);
+            let result;
+
+            try {
+                switch (operator) {
+                    case '+':
+                        result = prev + current;
+                        break;
+                    case '-':
+                        result = prev - current;
+                        break;
+                    case '*':
+                        result = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            display.value = 'Error: ไม่สามารถหารด้วย 0';
+                            resetCalculator();
+                            return;
+                        }
+                        result = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                // จำกัดทศนิยมไม่เกิน 10 ตำแหน่ง
+                if (result.toString().includes('.')) {
+                    result = parseFloat(result.toFixed(10));
+                }
+
+                display.value = result;
+                previousInput = result.toString();
+                operator = '';
+                currentInput = '';
+                shouldResetDisplay = true;
+
+            } catch (error) {
+                display.value = 'Error';
+                resetCalculator();
+            }
+        }
+
+        function clearDisplay() {
+            display.value = '';
+            resetCalculator();
+        }
+
+        function clearEntry() {
+            display.value = '';
+            currentInput = '';
+        }
+
+        function resetCalculator() {
+            currentInput = '';
+            operator = '';
+            previousInput = '';
+            shouldResetDisplay = false;
+        }
+
+        // รองรับการกดปุ่มคีย์บอร์ด
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9' || key === '.') {
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-') {
+                appendToDisplay(key);
+            } else if (key === '*') {
+                appendToDisplay('*');
+            } else if (key === '/') {
+                event.preventDefault();
+                appendToDisplay('/');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key.toLowerCase() === 'c') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                event.preventDefault();
+                if (display.value.length > 0) {
+                    display.value = display.value.slice(0, -1);
+                    currentInput = display.value;
+                }
+            }
+        });
+
+        // ป้องกันการพิมพ์ในช่อง display โดยตรง
+        display.addEventListener('keydown', function(event) {
+            event.preventDefault();
+        });
+    </script>
+</body>
+</html>
